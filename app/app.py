@@ -63,14 +63,61 @@ def ensure_server():
         print("Não consegui restaurar a versão anterior:", e)
 
 
+APP_ID = "Ramater.BaixadorYouTube"   # o mesmo ID gravado nos atalhos (atalhos.ps1)
+SHORTCUTS_VERSION = "2"              # suba este número para recriar os atalhos numa atualização
+
+
 def set_app_id():
     # Faz o Windows tratar o programa como app próprio na barra de tarefas
     if os.name == "nt":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Ramater.BaixadorYouTube")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
         except Exception:
             pass
+
+
+def refresh_shortcuts():
+    """Recria os atalhos (com ícone e ID do Baixador) quando uma atualização pede."""
+    marker = BASE / "atalhos_versao"
+    try:
+        if marker.exists() and marker.read_text().strip() == SHORTCUTS_VERSION:
+            return
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-WindowStyle", "Hidden", "-File", str(BASE / "atalhos.ps1"), "-App", str(BASE)],
+                       creationflags=NO_WINDOW, timeout=60,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        marker.write_text(SHORTCUTS_VERSION)
+    except Exception:
+        pass
+
+
+def apply_window_icon(hwnd):
+    """Põe o ícone do Baixador na janela (título e barra de tarefas) via Win32."""
+    import ctypes
+    user32 = ctypes.windll.user32
+    user32.LoadImageW.restype = ctypes.c_void_p
+    user32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
+    IMAGE_ICON, LR_LOADFROMFILE, WM_SETICON = 1, 0x10, 0x80
+    big = user32.LoadImageW(None, ICON, IMAGE_ICON, 48, 48, LR_LOADFROMFILE)
+    small = user32.LoadImageW(None, ICON, IMAGE_ICON, 16, 16, LR_LOADFROMFILE)
+    if big:
+        user32.SendMessageW(hwnd, WM_SETICON, 1, big)    # ICON_BIG
+    if small:
+        user32.SendMessageW(hwnd, WM_SETICON, 0, small)  # ICON_SMALL
+
+
+def find_hwnd(window):
+    try:
+        return int(window.native.Handle.ToInt64())
+    except Exception:
+        pass
+    try:
+        import ctypes
+        ctypes.windll.user32.FindWindowW.restype = ctypes.c_void_p
+        return ctypes.windll.user32.FindWindowW(None, TITLE)
+    except Exception:
+        return None
 
 
 def run_webview():
@@ -82,13 +129,17 @@ def run_webview():
     )
 
     def set_icon():
-        try:  # ícone da janela/barra de tarefas no Windows (WinForms)
-            from System import Action
-            from System.Drawing import Icon
-            form = window.native
-            form.Invoke(Action(lambda: setattr(form, "Icon", Icon(ICON))))
-        except Exception:
-            pass
+        if os.name != "nt":
+            return
+        for _ in range(20):  # a janela pode levar um instante para existir
+            hwnd = find_hwnd(window)
+            if hwnd:
+                try:
+                    apply_window_icon(hwnd)
+                except Exception:
+                    pass
+                return
+            time.sleep(0.1)
 
     window.events.shown += set_icon
     webview.start(private_mode=False, storage_path=str(BASE / "webview-data"))
@@ -113,6 +164,8 @@ def run_edge_app():
 
 if __name__ == "__main__":
     set_app_id()
+    if os.name == "nt":
+        threading.Thread(target=refresh_shortcuts, daemon=True).start()
     ensure_server()
     try:
         run_webview()
