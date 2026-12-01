@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dir": "app/",
   "pip": [
     "yt-dlp",
@@ -19,7 +19,7 @@
     },
     {
       "path": "app.py",
-      "sha256": "e221cfeacd82150e096604b39939ccec4aed83540eee3061469f7849b3a27fb9"
+      "sha256": "1706dd5903065be02e35d37c5cc09b9cff8b1b97dae045ed16fda14ad1b807b5"
     },
     {
       "path": "index.html",
@@ -31,7 +31,7 @@
     },
     {
       "path": "atalhos.ps1",
-      "sha256": "b3472778e99f53f33dec65f48c3b2c52712f6f60fc444bbcbab6c7b8cb6dabf1"
+      "sha256": "c38f6ef6c813bbc2185ece2e13a00a9aed748531d93282f5795d70a846c5bada"
     },
     {
       "path": "Desinstalar.bat",
@@ -39,7 +39,7 @@
     },
     {
       "path": "version.json",
-      "sha256": "e86ff1992a9683207f74d2f2956fb62c2b14a7a2d0948c969c0e9e85092941ad"
+      "sha256": "f3cbac8e9a6bbf1a4da113cfa554025fda40be041d5912c3d9f719b44a41225d"
     }
   ]
 }
