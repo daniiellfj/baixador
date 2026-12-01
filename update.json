@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0",
+  "dir": "app/",
+  "pip": [
+    "yt-dlp",
+    "gallery-dl",
+    "imageio-ffmpeg",
+    "pywebview",
+    "pillow"
+  ],
+  "files": [
+    {
+      "path": "server.py",
+      "sha256": "f6870501552e2c6f6c11bebb6cf65e4b52dfbc0f273595641397f0a1ea3eb14b"
+    },
+    {
+      "path": "updater.py",
+      "sha256": "91fe9b1b8a18de835132e23231039ee7933be7eae6fb69b3549cb10cc7e02985"
+    },
+    {
+      "path": "app.py",
+      "sha256": "e221cfeacd82150e096604b39939ccec4aed83540eee3061469f7849b3a27fb9"
+    },
+    {
+      "path": "index.html",
+      "sha256": "26eb5cc512d6f118256518c99c65af5fa733ad3d44ee0366a47befa2260f3cf4"
+    },
+    {
+      "path": "icon.ico",
+      "sha256": "d2191e5fec139bec29c4fb22c59adf6b494514ca50b53f676261e0fef2806c2e"
+    },
+    {
+      "path": "atalhos.ps1",
+      "sha256": "b3472778e99f53f33dec65f48c3b2c52712f6f60fc444bbcbab6c7b8cb6dabf1"
+    },
+    {
+      "path": "Desinstalar.bat",
+      "sha256": "15a711768476064bbc86de120e67b7cf1f19e3673de4686d38b0a1eaf0b6d63a"
+    },
+    {
+      "path": "version.json",
+      "sha256": "e86ff1992a9683207f74d2f2956fb62c2b14a7a2d0948c969c0e9e85092941ad"
+    }
+  ]
+}

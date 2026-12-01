@@ -1,0 +1,29 @@
+BAIXADOR — vídeo (MP4), áudio (MP3) e imagens
+YouTube, TikTok, Instagram e Pinterest
+============================
+
+INSTALAR
+1. Extraia o ZIP inteiro (botão direito > Extrair tudo).
+2. Dê dois cliques em Instalar.bat.
+   - Se o Windows mostrar "O Windows protegeu o computador", clique em
+     "Mais informações" > "Executar assim mesmo".
+   - Se não houver Python, ele instala sozinho pelo winget.
+3. No fim, o Baixador abre na janela dele (programa do Windows, não no navegador).
+
+O QUE O INSTALADOR FAZ
+- Instala o app em %LOCALAPPDATA%\BaixadorYouTube (sem precisar de admin)
+- Cria o atalho "Baixador YouTube" na Área de Trabalho e no Menu Iniciar
+- Coloca o servidor na inicialização do Windows: ele liga sozinho,
+  sem janela, e fica esperando em http://127.0.0.1:8765
+- A cada inicialização, atualiza o yt-dlp e o gallery-dl em segundo plano
+
+USAR
+Clique no atalho "Baixador YouTube" na Área de Trabalho ou no Menu Iniciar.
+Na fila, o botão ▶ abre o arquivo e o de pasta mostra onde ele está.
+Os arquivos vão para Downloads\Baixador YouTube.
+
+DESINSTALAR
+Menu Iniciar > "Desinstalar Baixador YouTube" (ou Desinstalar.bat).
+Os vídeos já baixados não são apagados.
+
+Problemas? Veja o arquivo log.txt em %LOCALAPPDATA%\BaixadorYouTube
