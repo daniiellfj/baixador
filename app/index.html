@@ -78,6 +78,14 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .update{display:flex;align-items:center;gap:var(--space-3);background:var(--accent-lavender-soft);border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4)}
 .update .circle{width:32px;height:32px;background:var(--accent-lavender)}
 .update.err{background:#fde4e3}.update.err .circle{background:var(--priority-high)}
+.folder-row{display:flex;align-items:center;gap:var(--space-2)}
+.folder-row .path{flex:1;min-width:0}
+.insight .acts-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.ig-row{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0 var(--space-5);flex-wrap:wrap}
+.ig-pill{height:var(--control-sm);border-radius:var(--radius-full);padding:0 var(--space-3);display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;background:var(--bg-card)}
+.ig-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--status-online)}
+.btn.xs{height:var(--control-sm);padding:0 var(--space-3);font-size:11px}
+.notice .acts-row{margin-top:var(--space-3);display:flex;gap:var(--space-2)}
 .platforms{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-3)}
 .plat{height:var(--control-md);border-radius:var(--radius-full);padding:0 var(--space-4) 0 var(--space-2);display:inline-flex;align-items:center;gap:var(--space-2);background:var(--bg-card);font-weight:500}
 .plat .ico{width:28px;height:28px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--bg-card-muted)}
@@ -192,6 +200,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
       <button type="submit" class="btn lime" id="fetchBtn"><span id="fetchTxt">Buscar</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
     </form>
     <div class="plat-hint body-sm muted" id="platHint">Vídeos, Shorts e músicas. Até 4K.</div>
+    <div class="ig-row hidden" id="igRow">
+      <span class="ig-pill hidden" id="igOn"><span class="dot"></span>Conta do Instagram conectada</span>
+      <button class="btn dark xs hidden" id="igConnect">Conectar Instagram</button>
+      <button class="link-btn caption hidden" id="igOff" style="margin-left:0">Desconectar</button>
+    </div>
 
     <div class="grid">
       <section>
@@ -203,7 +216,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 
         <div id="errBox" class="notice err hidden" style="margin-bottom:var(--space-3)">
           <span class="circle"><svg class="i" viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg></span>
-          <div><div class="title">Não deu certo</div><div class="body-sm" id="errTxt"></div></div>
+          <div><div class="title">Não deu certo</div><div class="body-sm" id="errTxt"></div>
+            <div class="acts-row hidden" id="errActs"><button class="btn dark xs" id="errIg">Conectar Instagram</button></div></div>
         </div>
 
         <div class="card hidden" id="details">
@@ -247,16 +261,21 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 
       <aside class="side">
         <div class="insight">
-          <span class="circle" style="background:var(--accent-lavender-soft)"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+          <div class="folder-row">
+            <span class="circle" style="background:var(--accent-lavender-soft)"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+            <div class="path body-sm" id="folder">Downloads\Baixador YouTube</div>
+          </div>
           <div class="heading">Para onde vão os arquivos</div>
-          <div class="path body-sm" id="folder">Downloads\Baixador YouTube</div>
-          <button class="btn dark sm" id="openFolder" style="align-self:flex-start"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>Abrir pasta</button>
+          <div class="acts-row">
+            <button class="btn dark sm" id="openFolder"><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>Abrir pasta</button>
+            <button class="btn light sm hidden" id="changeFolder"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>Mudar pasta</button>
+          </div>
         </div>
         <div class="card">
           <div class="title" style="margin-bottom:var(--space-3)">Dicas rápidas</div>
           <div class="body-sm muted" style="display:flex;flex-direction:column;gap:var(--space-2)">
             <span>Funciona com YouTube, TikTok, Instagram e Pinterest. Cole qualquer link: a plataforma é reconhecida sozinha.</span>
-            <span>No Instagram e no TikTok, só posts públicos que abrem sem login. Imagens em WEBP são salvas em JPG.</span>
+            <span>Para fotos e carrosséis do Instagram, conecte sua conta uma vez: a sessão fica salva só neste PC. Imagens em WEBP são salvas em JPG.</span>
             <span>MP3 em 320 kbps é o máximo, mas as plataformas entregam o áudio em ~128–160 kbps, então 192 já cobre.</span>
             <span>O servidor liga junto com o Windows e o yt-dlp se atualiza sozinho. Se um vídeo parar de baixar, reinicie o PC.</span>
           </div>
@@ -282,22 +301,27 @@ const fmtSize = b => b ? (b>1e9 ? (b/1e9).toFixed(2)+" GB" : (b/1e6).toFixed(1)+
 async function api(path, body){
   const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
   const d = await r.json().catch(()=>({error:"Resposta inválida do servidor"}));
-  if(!r.ok) throw new Error(d.error || "Erro");
+  if(!r.ok){ const e = new Error(d.error || "Erro"); e.code = d.code; throw e; }
   return d;
 }
-function showError(msg){ $("#errTxt").textContent = msg; $("#errBox").classList.toggle("hidden", !msg); }
+function showError(msg, code){
+  $("#errTxt").textContent = msg; $("#errBox").classList.toggle("hidden", !msg);
+  $("#errActs").classList.toggle("hidden", !(msg && code === "instagram_login" && hasApi()));
+}
+const hasApi = () => !!(window.pywebview && window.pywebview.api);
 
 /* plataformas */
 const PLATS = {
   youtube:   {ph:"https://www.youtube.com/watch?v=…",          hint:"Vídeos, Shorts e músicas até 4K, e a capa do vídeo em imagem.", re:/(youtube\.com|youtu\.be)/i},
   tiktok:    {ph:"https://www.tiktok.com/@perfil/video/…",     hint:"Vídeos e posts de fotos (carrossel) públicos.", re:/tiktok\.com/i},
-  instagram: {ph:"https://www.instagram.com/reel/…",           hint:"Reels, vídeos, fotos e carrosséis de perfis públicos.", re:/instagram\.com/i},
+  instagram: {ph:"https://www.instagram.com/reel/…",           hint:"Reels, vídeos, fotos e carrosséis. Para fotos e carrosséis, conecte sua conta.", re:/instagram\.com/i},
   pinterest: {ph:"https://br.pinterest.com/pin/…",             hint:"Pins de imagem e de vídeo, incluindo links pin.it.", re:/(pinterest\.|pin\.it)/i},
 };
 function setPlatform(p){
   state.platform = p;
   document.querySelectorAll(".plat").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === p));
   $("#url").placeholder = PLATS[p].ph; $("#platHint").textContent = PLATS[p].hint;
+  renderIg();
 }
 document.querySelectorAll(".plat").forEach(b => b.onclick = () => { setPlatform(b.dataset.p); $("#url").focus(); });
 function detectPlatform(){
@@ -315,7 +339,7 @@ $("#form").onsubmit = async e => {
   try {
     const info = await api("/api/info", {url});
     state.info = info; state.height = null; renderDetails();
-  } catch(err){ showError(err.message); }
+  } catch(err){ showError(err.message, err.code); }
   finally { $("#fetchBtn").disabled = false; $("#fetchTxt").textContent = "Buscar"; }
 };
 
@@ -405,6 +429,45 @@ $("#dlBtn").onclick = async () => {
 };
 $("#openFolder").onclick = () => api("/api/open-folder", {}).catch(e => showError(e.message));
 
+/* mudar pasta (seletor de pasta do Windows, pela janela do programa) */
+$("#changeFolder").onclick = async () => {
+  try {
+    const path = await window.pywebview.api.choose_folder($("#folder").textContent);
+    if(!path) return;
+    const d = await api("/api/set-folder", {path});
+    $("#folder").textContent = d.folder; showError("");
+  } catch(e){ showError(e.message); }
+};
+
+/* Instagram: login uma vez, a sessão fica salva só neste PC */
+state.igConnected = false;
+function renderIg(){
+  const ig = state.platform === "instagram";
+  $("#igRow").classList.toggle("hidden", !ig || !hasApi() && !state.igConnected);
+  $("#igOn").classList.toggle("hidden", !state.igConnected);
+  $("#igOff").classList.toggle("hidden", !state.igConnected);
+  $("#igConnect").classList.toggle("hidden", state.igConnected || !hasApi());
+}
+async function connectInstagram(){
+  if(!hasApi()) return;
+  const btns = [$("#igConnect"), $("#errIg")];
+  btns.forEach(b => { b.disabled = true; b.textContent = "Entre na sua conta na janela que abriu…"; });
+  try {
+    const res = await window.pywebview.api.connect_instagram();
+    if(res && res.ok){
+      state.igConnected = true; renderIg(); showError("");
+      if($("#url").value.trim() && PLATS.instagram.re.test($("#url").value)) $("#form").requestSubmit();
+    }
+  } finally {
+    btns.forEach(b => { b.disabled = false; b.textContent = "Conectar Instagram"; });
+  }
+}
+$("#igConnect").onclick = connectInstagram;
+$("#errIg").onclick = connectInstagram;
+$("#igOff").onclick = async () => { await api("/api/instagram-disconnect", {}).catch(()=>{}); state.igConnected = false; renderIg(); };
+window.addEventListener("pywebviewready", () => { $("#changeFolder").classList.remove("hidden"); renderIg(); });
+if(hasApi()) $("#changeFolder").classList.remove("hidden");
+
 /* fila */
 function renderQueue(){
   const jobs = [...state.jobs].sort((a,b)=>b.created-a.created);
@@ -465,6 +528,7 @@ async function poll(){
     if(pageVersion && d.version !== pageVersion){ location.reload(); return; }  // versão nova no ar
     pageVersion = pageVersion || d.version; $("#ver").textContent = "v" + d.version;
     state.jobs = d.jobs; $("#folder").textContent = d.folder;
+    if(state.igConnected !== !!d.instagram){ state.igConnected = !!d.instagram; renderIg(); }
     if(offline){ offline = false; showError(""); }
     renderQueue();
     const updating = ACTIVE.includes(d.update?.state);

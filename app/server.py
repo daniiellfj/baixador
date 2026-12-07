@@ -40,14 +40,48 @@ except Exception:
     FFMPEG = None  # usa o ffmpeg do sistema, se houver
 
 HOST, PORT = "127.0.0.1", 8765
-OUT_DIR = Path.home() / "Downloads" / "Baixador YouTube"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+CONFIG = BASE / "config.json"
+COOKIES_DIR = BASE / "cookies"
+IG_COOKIES = COOKIES_DIR / "instagram.txt"
+DEFAULT_OUT = Path.home() / "Downloads" / "Baixador YouTube"
+
+
+def load_config():
+    try:
+        return json.loads(CONFIG.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_config(**kw):
+    cfg = load_config()
+    cfg.update(kw)
+    CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+OUT_DIR = Path(load_config().get("out_dir") or DEFAULT_OUT)
+try:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    OUT_DIR = DEFAULT_OUT
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def is_instagram(url):
+    return bool(re.search(r"instagram\.com|instagr\.am", url or "", re.I))
+
+
+def ig_cookies_for(url):
+    """Arquivo de sessão do Instagram (criado por "Conectar Instagram"), se houver."""
+    if is_instagram(url) and IG_COOKIES.exists() and IG_COOKIES.stat().st_size > 0:
+        return str(IG_COOKIES)
+    return None
 
 JOBS = {}
 LOCK = threading.Lock()
 
 
-def base_opts():
+def base_opts(url=None):
     o = {
         "quiet": True,
         "no_warnings": True,
@@ -57,11 +91,13 @@ def base_opts():
     }
     if FFMPEG:
         o["ffmpeg_location"] = FFMPEG
+    if ig_cookies_for(url):
+        o["cookiefile"] = ig_cookies_for(url)
     return o
 
 
 def video_info(url):
-    with yt_dlp.YoutubeDL({**base_opts(), "skip_download": True}) as ydl:
+    with yt_dlp.YoutubeDL({**base_opts(url), "skip_download": True}) as ydl:
         info = ydl.extract_info(url, download=False)
     if info.get("_type") == "playlist" and info.get("entries"):
         info = next(e for e in info["entries"] if e)
@@ -87,7 +123,10 @@ NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 def gallery_info(url):
     """Lista as imagens de um post com o gallery-dl (sem baixar)."""
-    p = subprocess.run([sys.executable, "-m", "gallery_dl", "-J", "--range", "1-60", url],
+    cmd = [sys.executable, "-m", "gallery_dl", "-J", "--range", "1-60"]
+    if ig_cookies_for(url):
+        cmd += ["--cookies", ig_cookies_for(url)]
+    p = subprocess.run(cmd + [url],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=90, creationflags=NO_WINDOW)
     try:
@@ -157,7 +196,17 @@ def get_info(url):
         return video
     if gal.get("info"):
         return gal["info"]
-    raise verr or gal.get("error") or RuntimeError("Nada para baixar nesse link.")
+    gerr = gal.get("error")
+    if is_instagram(url):
+        raw = " ".join(str(e) for e in (gerr, verr) if e).lower()
+        if any(k in raw for k in ("login", "401", "403", "auth", "redirect", "cookie", "rate", "checkpoint")):
+            raise InstagramLogin("connected" if ig_cookies_for(url) else "needs_login")
+    # sem vídeo: o erro do gallery-dl (fotos) explica melhor que o do yt-dlp
+    raise (gerr if gerr and not is_youtube else None) or verr or gerr or RuntimeError("Nada para baixar nesse link.")
+
+
+class InstagramLogin(Exception):
+    pass
 
 
 PLATFORM_NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "instagram": "Instagram",
@@ -285,7 +334,7 @@ def run_job(job_id, req):
                 job["stage"] = "Convertendo" if req["kind"] == "mp3" else "Juntando áudio e vídeo"
                 job["progress"] = 100
 
-    opts = base_opts()
+    opts = base_opts(req["url"])
     opts["progress_hooks"] = [hook]
     if req["kind"] == "mp3":
         opts["format"] = "bestaudio/best"
@@ -350,6 +399,7 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 self.send_json({"jobs": [public(j) for j in JOBS.values()],
                                 "folder": str(OUT_DIR), "version": updater.VERSION,
+                                "instagram": bool(IG_COOKIES.exists()),
                                 "update": dict(updater.STATE)})
         elif self.path.startswith("/api/file/"):
             job = JOBS.get(self.path.rsplit("/", 1)[-1])
@@ -378,12 +428,43 @@ class Handler(BaseHTTPRequestHandler):
             start_update_check()
             return self.send_json({"ok": True, "version": updater.VERSION})
 
+        if self.path == "/api/set-folder":
+            global OUT_DIR
+            path = (data.get("path") or "").strip()
+            if not path:
+                return self.send_json({"error": "Pasta inválida"}, 400)
+            try:
+                Path(path).mkdir(parents=True, exist_ok=True)
+                test = Path(path) / ".baixador-teste"
+                test.write_text("ok")
+                test.unlink()
+            except OSError:
+                return self.send_json({"error": "Não consigo salvar nessa pasta. Escolha outra."}, 400)
+            OUT_DIR = Path(path)
+            save_config(out_dir=str(OUT_DIR))
+            return self.send_json({"ok": True, "folder": str(OUT_DIR)})
+
+        if self.path == "/api/instagram-disconnect":
+            try:
+                IG_COOKIES.unlink()
+            except OSError:
+                pass
+            return self.send_json({"ok": True})
+
         if self.path == "/api/info":
             url = (data.get("url") or "").strip()
             if not url:
                 return self.send_json({"error": "Cole um link de vídeo."}, 400)
             try:
                 self.send_json(get_info(url))
+            except InstagramLogin as e:
+                if str(e) == "needs_login":
+                    msg = ("O Instagram só mostra as fotos para quem está logado. "
+                           "Clique em Conectar Instagram e entre na sua conta (uma vez só).")
+                else:
+                    msg = ("O Instagram recusou mesmo com a conta conectada. A sessão pode ter "
+                           "expirado: conecte de novo. Se o post for de perfil privado, não dá para baixar.")
+                self.send_json({"error": msg, "code": "instagram_login"}, 400)
             except Exception as e:  # noqa: BLE001
                 self.send_json({"error": "Não consegui ler esse link. " + friendly_error(e)}, 400)
 

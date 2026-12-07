@@ -120,13 +120,88 @@ def find_hwnd(window):
         return None
 
 
+def write_netscape_cookies(cookies, path):
+    """Salva os cookies do WebView2 no formato que o yt-dlp e o gallery-dl leem."""
+    from email.utils import parsedate_to_datetime
+    lines = ["# Netscape HTTP Cookie File", "# Instagram session saved by Baixador", ""]
+    for jar in cookies:
+        for name, m in jar.items():
+            domain = m["domain"] or ".instagram.com"
+            if "instagram.com" not in domain:
+                continue
+            domain = ".instagram.com"  # vale para www. e i. também
+            try:
+                exp = int(parsedate_to_datetime(m["expires"]).timestamp()) if m["expires"] else 0
+            except Exception:
+                exp = 0
+            if exp <= time.time():  # cookie de sessão: guarda por 1 ano
+                exp = int(time.time()) + 365 * 86400
+            lines.append("\t".join([domain, "TRUE", m["path"] or "/",
+                                     "TRUE" if m["secure"] else "FALSE", str(exp), name, m.value]))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+class Api:
+    """Funções que a página chama pela janela (window.pywebview.api)."""
+
+    def __init__(self):
+        self.window = None
+
+    def choose_folder(self, current=""):
+        import webview
+        try:
+            res = self.window.create_file_dialog(webview.FOLDER_DIALOG, directory=current or "")
+        except Exception:
+            return None
+        if not res:
+            return None
+        return res[0] if isinstance(res, (list, tuple)) else res
+
+    def connect_instagram(self):
+        """Abre o login do Instagram numa janela; quando a pessoa entra, guarda a sessão."""
+        import webview
+        closed = {"v": False}
+        login = webview.create_window("Conectar Instagram", "https://www.instagram.com/accounts/login/",
+                                      width=480, height=780, resizable=True)
+        login.events.closed += lambda: closed.update(v=True)
+        deadline = time.time() + 600
+        while time.time() < deadline and not closed["v"]:
+            time.sleep(1.5)
+            try:
+                cookies = login.get_cookies() or []
+            except Exception:
+                continue
+            names = {n for jar in cookies for n in jar.keys()}
+            if "sessionid" in names:
+                time.sleep(2)  # deixa o Instagram terminar de gravar os demais cookies
+                try:
+                    cookies = login.get_cookies() or cookies
+                except Exception:
+                    pass
+                write_netscape_cookies(cookies, BASE / "cookies" / "instagram.txt")
+                try:
+                    login.destroy()
+                except Exception:
+                    pass
+                return {"ok": True}
+        if not closed["v"]:
+            try:
+                login.destroy()
+            except Exception:
+                pass
+        return {"ok": False}
+
+
 def run_webview():
     import webview
 
+    api = Api()
     window = webview.create_window(
         TITLE, URL, width=1320, height=860, min_size=(960, 640),
-        background_color="#E8E8E8", text_select=True,
+        background_color="#E8E8E8", text_select=True, js_api=api,
     )
+    api.window = window
 
     def set_icon():
         if os.name != "nt":
