@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "dir": "app/",
   "pip": [
     "yt-dlp",
@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "server.py",
-      "sha256": "800ad3e443eedd0a3ed7242afced338945859c52342009462a5f5dfda8532878"
+      "sha256": "be1ba2998a18e7a0f7fec003e168adcbc650cb3f0ff7179b607c263522eb4ab2"
     },
     {
       "path": "updater.py",
@@ -39,7 +39,7 @@
     },
     {
       "path": "version.json",
-      "sha256": "0e678a8b89fc4f4ab406c72d9099f311dd4f47be14d5da528f6cf485e7aab7d3"
+      "sha256": "f77fd08c34ec10c9422f4ce292a8e2ee87d439a8c23eb952d1d8ea173ba69a65"
     }
   ]
 }
