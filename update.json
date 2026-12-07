@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.1.0",
   "dir": "app/",
   "pip": [
     "yt-dlp",
@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "server.py",
-      "sha256": "f6870501552e2c6f6c11bebb6cf65e4b52dfbc0f273595641397f0a1ea3eb14b"
+      "sha256": "800ad3e443eedd0a3ed7242afced338945859c52342009462a5f5dfda8532878"
     },
     {
       "path": "updater.py",
@@ -19,11 +19,11 @@
     },
     {
       "path": "app.py",
-      "sha256": "1706dd5903065be02e35d37c5cc09b9cff8b1b97dae045ed16fda14ad1b807b5"
+      "sha256": "b746c55db88de91830e51d0452e7ddaa734d0b191214d90d56dd45aa20e00ecc"
     },
     {
       "path": "index.html",
-      "sha256": "26eb5cc512d6f118256518c99c65af5fa733ad3d44ee0366a47befa2260f3cf4"
+      "sha256": "13ae78b29b3b31fa834d1d76e7ed98dbd5469e8af0f06427b254aa3957fa91e5"
     },
     {
       "path": "icon.ico",
@@ -39,7 +39,7 @@
     },
     {
       "path": "version.json",
-      "sha256": "f3cbac8e9a6bbf1a4da113cfa554025fda40be041d5912c3d9f719b44a41225d"
+      "sha256": "0e678a8b89fc4f4ab406c72d9099f311dd4f47be14d5da528f6cf485e7aab7d3"
     }
   ]
 }
