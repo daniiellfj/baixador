@@ -133,8 +133,12 @@ def gallery_info(url):
         msgs = json.loads(p.stdout or "[]")
     except ValueError:
         msgs = []
-    images, meta = [], {}
+    images, meta, errors = [], {}, []
     for m in msgs:
+        # erros do gallery-dl vêm dentro do JSON: [-1, {"error": ..., "message": ...}]
+        if isinstance(m, list) and len(m) >= 2 and m[0] == -1 and isinstance(m[1], dict):
+            errors.append(f"{m[1].get('error', 'Erro')}: {m[1].get('message', '')}")
+            continue
         if isinstance(m, list) and len(m) >= 3 and m[0] == 3:
             u, md = m[1], m[2] if isinstance(m[2], dict) else {}
             ext = (md.get("extension") or u.split("?")[0].rsplit(".", 1)[-1]).lower()
@@ -143,8 +147,15 @@ def gallery_info(url):
                                "w": md.get("width"), "h": md.get("height")})
                 meta = meta or md
     if not images:
+        if errors:
+            raise RuntimeError(errors[-1])
         err = (p.stderr or "").strip().splitlines()
-        raise RuntimeError(err[-1] if err else "Nenhuma imagem encontrada nesse link.")
+        if err:
+            raise RuntimeError(err[-1])
+        if is_instagram(url) and not ig_cookies_for(url):
+            # o Instagram costuma devolver vazio para quem não está logado
+            raise RuntimeError("login required: Instagram returned no media")
+        raise RuntimeError("Nenhuma imagem encontrada nesse link.")
     title = (meta.get("title") or meta.get("description") or meta.get("caption")
              or meta.get("desc") or "")
     title = re.sub(r"\s+", " ", str(title)).strip()[:120]
